@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>SW졸업인증 자가진단</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
@@ -2351,11 +2352,18 @@
     var infoNameVal = ($("#info-name").value||"").trim();
     var confirmed = $("#sign-confirm").checked;
     var warnEl = $("#signWarn");
-    if(!nameVal || !confirmed || !infoNameVal || infoNameVal !== nameVal) setReveal($("#printWarn"), false);
+    var infoIdVal = ($("#info-id").value||"").trim();
+    if(!nameVal || !confirmed || !infoNameVal || !infoIdVal || infoNameVal !== nameVal) setReveal($("#printWarn"), false);
     if(!nameVal || !confirmed){
       showSignWarn(warnEl, "서명과 확인 체크를 모두 완료해야 인쇄/PDF 저장을 진행할 수 있습니다.");
       $("#signCard").scrollIntoView({behavior:"smooth", block:"center"});
       if(!nameVal) $("#sign-name").focus();
+      return;
+    }
+    if(!infoIdVal){
+      showSignWarn(warnEl, "① 적용 기준 확인 칸에 학번을 먼저 입력해주세요. (PDF 파일명에 사용됩니다)");
+      $("#info-id").scrollIntoView({behavior:"smooth", block:"center"});
+      $("#info-id").focus();
       return;
     }
     if(!infoNameVal){
