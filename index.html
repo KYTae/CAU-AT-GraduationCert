@@ -1375,7 +1375,14 @@
      아무 것도 동적으로 바뀌지 않은 최초 상태)에 한 번만 찍어두므로, 이후
      사용자가 아무리 값을 입력/추가/삭제해도 이 문자열 자체는 항상 깨끗한
      초기 마크업을 유지함 — 여기에 입력값만 별도 JSON으로 얹어서 내보냄. */
-  var PRISTINE_HTML = document.documentElement.outerHTML.replace(/^<html([^>]*?) data-theme="(?:light|dark)"/, "<html$1");
+  /* 이미 '다른 이름으로 저장'한 파일을 열어서 다시 저장할 때, 예전 입력값 스크립트가
+     새 파일에 같이 남아 있으면 예전 값이 새 값을 덮어써 버리므로 원본 템플릿에서 지워 둠.
+     (이 코드 안의 문자열이 스스로 지워지지 않도록 태그 이름을 쪼개서 씀) */
+  var SAVED_TAG_OPEN = "<scr" + "ipt id=\"sw-saved-record\">";
+  var PRISTINE_HTML = document.documentElement.outerHTML
+    .replace(/^<html([^>]*?) data-theme="(?:light|dark)"/, "<html$1")
+    .replace(new RegExp("<scr" + "ipt id=\"sw-saved-record\">[\\s\\S]*?</scr" + "ipt>\\n?", "g"), "")
+    .replace(new RegExp("<scr" + "ipt>window\\.__SAVED_RECORD__=\\{[\\s\\S]*?;</scr" + "ipt>\\n?", "g"), "");
 
   var booted = false; // init()이 끝나기 전(첫 화면 구성·저장 기록 복원 중)에는 애니메이션 없이 즉시 그림
   var REDUCE_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -2594,7 +2601,7 @@
     // 저장값에 스크립트 종료 태그와 같은 문자열이 섞여 있어도 삽입할 태그가
     // 조기 종료되지 않도록 < 문자를 이스케이프
     var json = JSON.stringify(savedRecord).replace(/</g, "\\u003c");
-    var injectScript = "<script>window.__SAVED_RECORD__=" + json + ";</" + "script>\n";
+    var injectScript = SAVED_TAG_OPEN + "window.__SAVED_RECORD__=" + json + ";</" + "script>\n";
     var html = "<!doctype html>\n" + PRISTINE_HTML.replace("<script>", injectScript + "<script>");
 
     var blob = new Blob([html], {type:"text/html;charset=utf-8"});
