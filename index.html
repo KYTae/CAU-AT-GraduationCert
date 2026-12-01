@@ -2485,8 +2485,38 @@
     var restoreTitle = function(){ document.title = origTitle; window.removeEventListener("afterprint", restoreTitle); };
     window.addEventListener("afterprint", restoreTitle);
     document.title = pdfTitle;
+    /* 홈페이지처럼 다른 페이지 안(iframe)에 들어가 있으면 크롬이 바깥 페이지 제목을
+       PDF 파일명으로 써버리므로, 인쇄용 내용만 담은 새 창을 열어 그 창에서 인쇄함 */
+    var inFrame = true;
+    try{ inFrame = window.self !== window.top; }catch(e){ inFrame = true; }
+    if(inFrame && printViaPopup(pdfTitle)) return;
     window.print();
   }
+
+  function printViaPopup(title){
+    /* 인쇄용 내용만 담은 완성된 페이지를 blob 주소로 새 창에 띄우고, 그 창이 열리면
+       스스로 인쇄 창을 띄움(창 제목 = PDF 파일명). 홈페이지의 iframe 보안 제한 때문에
+       이쪽에서 새 창 안을 직접 건드릴 수는 없어서 이 방식을 씀 */
+    try{
+      var clone = document.documentElement.cloneNode(true);
+      Array.prototype.forEach.call(clone.querySelectorAll("script,title"), function(n){ n.parentNode.removeChild(n); });
+      var head = clone.querySelector("head") || clone;
+      var t = document.createElement("title"); t.textContent = title; head.insertBefore(t, head.firstChild);
+      var mc = document.createElement("meta"); mc.setAttribute("charset", "utf-8"); head.insertBefore(mc, head.firstChild);
+      var st = document.createElement("style");
+      st.textContent = "@media screen{.no-print,.score-dock{display:none!important}.cover-page,.oath-page,.print-report,.print-appendix{display:block!important}body{background:#fff}}";
+      head.appendChild(st);
+      var auto = "<scr" + "ipt>window.addEventListener('load',function(){setTimeout(function(){window.print();},400);});window.addEventListener('afterprint',function(){setTimeout(function(){window.close();},200);});</scr" + "ipt>";
+      var html = "<!DOCTYPE html>\n" + clone.outerHTML.replace("</body>", auto + "</body>");
+      var url = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
+      var w = window.open(url, "_blank");
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+      return !!w;
+    }catch(e){
+      return false;
+    }
+  }
+
 
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(ch){
