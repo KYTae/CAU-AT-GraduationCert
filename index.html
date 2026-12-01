@@ -323,6 +323,9 @@
     border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap;
   }
   .upload-btn:hover{background:var(--accent);color:var(--on-accent);}
+  .need-input label{color:var(--fail);font-weight:700;}
+  .need-input input{border-color:var(--fail)!important;background:var(--fail-soft)!important;box-shadow:0 0 0 3px var(--fail-soft)!important;}
+  .need-input input::placeholder{color:var(--fail);opacity:.7;}
   .doc-upload.need-doc .upload-btn{border-style:solid;border-color:var(--fail);color:var(--fail);background:var(--fail-soft);}
   .upload-btn input{display:none;}
   .upload-hint{font-size:11px;color:var(--ink-faint);width:100%;margin-top:2px;}
@@ -1005,8 +1008,8 @@
               <label class="pill active"><input type="radio" name="exhibit" value="none" checked>캡스톤Ⅰ 미수강</label>
             </div>
             <div class="link-field" id="linkfield-exhibit-project">
-              <label for="info-exhibit-project">프로젝트명</label>
-              <input type="text" class="txt-input" id="info-exhibit-project" placeholder="예: OOO 프로젝트">
+              <label for="info-exhibit-project">팀명 또는 프로젝트명 (필수)</label>
+              <input type="text" class="txt-input" id="info-exhibit-project" placeholder="예: OOO 팀 / OOO 프로젝트">
             </div>
           </div>
           <div class="cat-docs">
@@ -1840,7 +1843,7 @@
       });
     });
     updateExhibitProjectReveal();
-    $("#info-exhibit-project").addEventListener("input", saveState);
+    $("#info-exhibit-project").addEventListener("input", function(){ saveState(); renderEvidenceWarn(false); });
   }
 
   /* ---------------- multi-entry engine ---------------- */
@@ -1970,7 +1973,7 @@
       case "exhibit":
         var exhibitBase = singleState.exhibit === "pass" ? "졸업전시 최종 참여 (15점)" : (singleState.exhibit === "fail" ? "캡스톤 디자인 프로젝트Ⅰ 수강 (5점)" : "캡스톤 디자인 프로젝트Ⅰ 미수강");
         var exhibitProjectVal = ($("#info-exhibit-project").value||"").trim();
-        return exhibitBase + (exhibitProjectVal ? (" · 프로젝트명: " + escapeHtml(exhibitProjectVal)) : "");
+        return exhibitBase + (exhibitProjectVal ? (" · 팀명/프로젝트명: " + escapeHtml(exhibitProjectVal)) : "");
       case "topcit":
         return TOPCIT_LABELS[singleState.topcit] || "미입력";
       case "exchange":
@@ -2314,7 +2317,8 @@
   function evidenceProblems(){
     return {
       missing: CAT_META.filter(function(c){ return hasContent(c.key) && !(uploadedDocs[c.key]||[]).length; }),
-      paperNoUrl: (entryData.paper||[]).filter(function(e){ return !((e.url||"").trim()); }).length
+      paperNoUrl: (entryData.paper||[]).filter(function(e){ return !((e.url||"").trim()); }).length,
+      exhibitInfo: singleState.exhibit !== "none" && !(($("#info-exhibit-project").value||"").trim())
     };
   }
   /* 증빙 경고 표시/갱신. force=true(저장 버튼)일 때는 새로 띄우고 해당 위치로 이동,
@@ -2326,22 +2330,33 @@
     var shown = box.classList.contains("show");
     var pr = evidenceProblems();
     $all(".doc-upload.need-doc").forEach(function(b){ b.classList.remove("need-doc"); });
-    if(!pr.missing.length && !pr.paperNoUrl){
+    $all(".need-input").forEach(function(b){ b.classList.remove("need-input"); });
+    if(!pr.missing.length && !pr.paperNoUrl && !pr.exhibitInfo){
       if(shown) setReveal(box, false);
       return false;
     }
     if(!force && !shown) return true;
     pr.missing.forEach(function(c){ var b = $("#docupload-" + c.key); if(b) b.classList.add("need-doc"); });
+    if(pr.exhibitInfo){ var ef = $("#linkfield-exhibit-project"); if(ef) ef.classList.add("need-input"); }
+    if(pr.paperNoUrl){
+      $all("#list-paper .entry-extra").forEach(function(x){
+        var inp = $("input[type=url]", x);
+        if(inp && !(inp.value||"").trim()) x.classList.add("need-input");
+      });
+    }
     var html = "";
     if(pr.missing.length){
       html += "<div>증빙 이미지가 첨부되지 않은 항목이 있습니다.</div><ul class=\"miss-list\">" + pr.missing.map(function(c){ return "<li>" + ("0"+c.no).slice(-2) + ". " + escapeHtml(c.label) + "</li>"; }).join("") + "</ul><div>모든 항목은 증빙 이미지 첨부가 필수입니다.</div>";
+    }
+    if(pr.exhibitInfo){
+      html += (html ? "<div style=\"margin-top:6px;\"></div>" : "") + "<div>01. 캡스톤 디자인 프로젝트 항목의 <b>팀명 또는 프로젝트명</b>을 입력해 주세요.</div>";
     }
     if(pr.paperNoUrl){
       html += (html ? "<div style=\"margin-top:6px;\"></div>" : "") + "<div>논문 게재/발표 실적 중 <b>논문 URL이 입력되지 않은 항목이 " + pr.paperNoUrl + "건</b> 있습니다. 논문 URL은 필수입니다.</div>";
     }
     showSignWarn(box, html, true);
     if(force){
-      var target = pr.missing.length ? $("#docupload-" + pr.missing[0].key) : $("#list-paper");
+      var target = pr.missing.length ? $("#docupload-" + pr.missing[0].key) : (pr.exhibitInfo ? $("#linkfield-exhibit-project") : $("#list-paper"));
       if(target) target.scrollIntoView({behavior:"smooth", block:"center"});
     }
     return true;
