@@ -224,6 +224,11 @@
     background:var(--surface);color:var(--ink);font-size:13px;
   }
   .basic-info label{font-size:11.5px;color:var(--ink-faint);display:block;margin-bottom:4px;}
+  .basic-info .graddate-cell{grid-column:span 2;}
+  @media (max-width:359px){.basic-info .graddate-cell{grid-column:auto;}}
+  .basic-info .graddate-cell .csel{max-width:240px;}
+  .field-hint{font-size:11.5px;line-height:1.5;color:var(--ink-soft);margin-top:6px;word-break:keep-all;}
+  .field-hint b{color:var(--warn);}
 
   /* ---------- Category cards ---------- */
   .cat{border-bottom:1px solid var(--border);padding:20px 0;}
@@ -830,7 +835,7 @@
       </table>
       <table>
         <tr><td>기타 대체 감면<br>인정 대상</td><td id="cover-exempt">—</td></tr>
-        <tr><td>졸업예정 연월</td><td id="cover-graddate">—</td></tr>
+        <tr><td>졸업사정 대상 연월</td><td id="cover-graddate">—</td></tr>
         <tr><td>통과 기준</td><td id="cover-basis">—</td></tr>
         <tr><td>자가진단 총점</td><td id="cover-total">—</td></tr>
         <tr><td>자가진단 판정</td><td id="cover-status">—</td></tr>
@@ -966,7 +971,7 @@
           <div><label>졸업인증 지도교수</label><input class="txt-input" id="info-prof" placeholder="모르면 비워두세요"></div>
           <div><label>휴대전화</label><input class="txt-input" id="info-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></div>
           <div><label>이메일</label><input class="txt-input" id="info-email" type="email" placeholder="example@cau.ac.kr"></div>
-          <div><label>졸업예정 연월</label><select id="info-graddate"><option value="2026-08">2026년 8월</option><option value="2027-02" selected>2027년 2월</option><option value="2027-08">2027년 8월</option><option value="2028-02">2028년 2월</option><option value="2028-08">2028년 8월</option><option value="2029-02">2029년 2월</option><option value="2029-08">2029년 8월</option><option value="2030-02">2030년 2월</option><option value="2030-08">2030년 8월</option><option value="2031-02">2031년 2월</option><option value="2031-08">2031년 8월</option><option value="2032-02">2032년 2월</option><option value="2032-08">2032년 8월</option></select></div>
+          <div class="graddate-cell"><label>졸업사정 대상 연월</label><select id="info-graddate"><option value="2026-08">2026년 8월</option><option value="2027-02" selected>2027년 2월</option><option value="2027-08">2027년 8월</option><option value="2028-02">2028년 2월</option><option value="2028-08">2028년 8월</option><option value="2029-02">2029년 2월</option><option value="2029-08">2029년 8월</option><option value="2030-02">2030년 2월</option><option value="2030-08">2030년 8월</option><option value="2031-02">2031년 2월</option><option value="2031-08">2031년 8월</option><option value="2032-02">2032년 2월</option><option value="2032-08">2032년 8월</option></select><div class="field-hint">※ 이번에 졸업예정신고를 하는 시기입니다. <b>졸업유예 예정이어도</b> 이번 신고 시기(2027년 2월)를 선택하세요.</div></div>
         </div>
       </section>
 
@@ -2847,7 +2852,7 @@
     wireSingleSelect("#sel-exchange", "exchange");
     enhanceSelect($("#sel-topcit"), "TOPCIT 응시 결과");
     enhanceSelect($("#sel-exchange"), "해외 교환학생 및 현장교육 기간");
-    enhanceSelect($("#info-graddate"), "졸업예정 연월");
+    enhanceSelect($("#info-graddate"), "졸업사정 대상 연월");
     $("#info-graddate").addEventListener("change", saveState);
     wireSwitch("#sw-opensource", "opensource", "#lbl-opensource", "공개 기여 실적 있음 (5점)", "공개 기여 실적 없음");
     wireSwitch("#sw-job", "job", "#lbl-job", "재학중 SW·AI 산업체 취업 해당 (10점)", "해당 없음");
