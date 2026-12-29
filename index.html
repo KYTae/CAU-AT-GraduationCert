@@ -3226,10 +3226,11 @@
     var box = $("#inappNote"), framed = true;
     try{ framed = window.self !== window.top; }catch(e){}
     box.textContent = m + " 안에서 열린 화면에서는 PDF 저장이 되지 않을 수 있습니다. 작성하기 전에 Safari·Chrome 같은 브라우저에서 열어 주세요. (PC 권장)";
-    if(m === "카카오톡"){
+    /* 학교 홈페이지 안(보안 제한이 걸린 iframe)에서는 버튼으로 다른 앱을 열 수 없어 메뉴 위치만 안내함 */
+    if(m === "카카오톡" && framed) box.textContent += " 카카오톡 화면의 메뉴에서 ‘다른 브라우저로 열기’를 누르면 됩니다.";
+    if(m === "카카오톡" && !framed){
       var a = document.createElement("a");
-      a.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(framed ? "https://artech.cau.ac.kr/sw-diagnosis" : location.href);
-      a.target = "_top";
+      a.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
       a.textContent = "다른 브라우저로 열기";
       box.appendChild(document.createElement("br"));
       box.appendChild(a);
