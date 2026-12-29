@@ -805,6 +805,11 @@
   .mini-table{line-height:normal;}
   .os-status{font-size:12px;line-height:1.5;margin-top:6px;color:var(--ink-faint);}
   .os-status:empty{display:none;}
+  .os-class{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:end;gap:12px 10px;max-width:420px;margin-top:14px;}
+  .os-class .os-course{grid-column:1 / -1;}
+  .os-class input{min-width:0;}
+  @media (max-width:400px){.os-class input::placeholder{font-size:14px;}}
+  @media (max-width:345px){.os-class{grid-template-columns:minmax(0,1fr);} .os-class input::placeholder{font-size:12px;}}
   .os-status.ok{color:var(--pass);font-weight:600;}
   .os-status.bad{color:var(--fail);font-weight:600;}
   /* ---------- 모바일 보완 ---------- */
@@ -962,7 +967,7 @@
       <li><b>제출물</b>: 자가진단 PDF + <a href="https://artech.cau.ac.kr/news/839" target="_blank" rel="noopener">졸업예정신고서</a> (<span class="link-url">https://artech.cau.ac.kr/news/839</span>)</li>
       <li><b>제출·문의</b>: 고윤태 조교 <a href="mailto:kyt6350@cau.ac.kr">kyt6350@cau.ac.kr</a></li>
       <li><b>메일 제목</b>: [2027년 2월 졸업예정] 학번_이름 &middot; <b>파일명</b>: 학번_이름_SW졸업인증자가진단.pdf</li>
-      <li><b>증빙 이미지</b>: 점수를 입력한 모든 항목에 필수, 논문 URL·오픈소스 공개 링크도 필수 (빠지면 PDF 저장 불가)</li>
+      <li><b>증빙 이미지</b>: 점수를 입력한 모든 항목에 필수, 논문 URL·오픈소스 공개 링크와 수업 정보도 필수 (빠지면 PDF 저장 불가)</li>
       <li><b>PDF 저장</b>: 휴대폰보다 PC 권장</li>
       <li><b>지도교수 서명</b>: 교학지원팀에서 일괄 진행 (학생이 따로 받을 필요 없음)</li>
     </ul>
@@ -1233,9 +1238,16 @@
               <span class="switch-label" id="lbl-opensource">공개 기여 실적 없음</span>
             </div>
             <div class="link-field" id="linkfield-opensource">
-              <label for="link-opensource">공개 링크 (필수 · 공개 상태여야 PDF 저장 가능)</label>
-              <input type="url" class="txt-input" id="link-opensource" placeholder="https://github.com/사용자명/저장소">
-              <div class="os-status" id="osStatus" role="status"></div>
+              <div id="osLinkBox">
+                <label for="link-opensource">공개 링크 (필수 · 공개 상태여야 PDF 저장 가능)</label>
+                <input type="url" class="txt-input" id="link-opensource" placeholder="https://github.com/사용자명/저장소">
+                <div class="os-status" id="osStatus" role="status"></div>
+              </div>
+              <div class="os-class">
+                <div class="os-course"><label for="os-course">강의 과목명 (필수 · 공개한 코드를 과제로 작성한 수업)</label><input type="text" class="txt-input" id="os-course" placeholder="예: 오픈소스프로그래밍/캡스톤프로젝트"></div>
+                <div><label for="os-prof">과목 교수명 (필수)</label><input type="text" class="txt-input" id="os-prof" placeholder="예: 홍길동"></div>
+                <div><label for="os-section">분반 (필수 · 분반이 한 개였다면 01로 통일)</label><input type="text" class="txt-input" id="os-section" placeholder="예: 01"></div>
+              </div>
             </div>
           </div>
           <div class="cat-docs">
@@ -1790,7 +1802,7 @@
   var scores = {}; // key -> {earned, docLabel}
   var entryData = { internship:[], startup:[], labintern:[], paper:[], contest:[], volunteer:[] };
   var eligState = { studentType:"main", cohort:"legacy", foreign:"no", exempt:"no" };
-  var singleState = { exhibit:"none", topcit:"0", exchange:"0", opensource:false, opensourceLink:"", job:false };
+  var singleState = { exhibit:"none", topcit:"0", exchange:"0", opensource:false, opensourceLink:"", osCourse:"", osProf:"", osSection:"", job:false };
   var signState = { name:"", confirm:false };
   var uidCounter = 1;
   var uploadedDocs = {}; // key -> [{name, dataUrl}]
@@ -2045,6 +2057,15 @@
   };
 
   /* ---------------- human-readable descriptions for the print report ---------------- */
+  /* 오픈소스 항목: 공개한 코드가 어느 수업의 과제인지 적는 칸(모두 필수) */
+  var OS_CLASS = [
+    {k:"osCourse",  id:"#os-course",  label:"강의 과목명"},
+    {k:"osProf",    id:"#os-prof",    label:"과목 교수명"},
+    {k:"osSection", id:"#os-section", label:"분반"}
+  ];
+  function osClassMissing(){
+    return singleState.opensource ? OS_CLASS.filter(function(f){ return !String(singleState[f.k]||"").trim(); }) : [];
+  }
   var TOPCIT_LABELS = {"20":"850점 이상 (20점)","15":"650~849점 (15점)","10":"400~649점 (10점)","5":"300~399점 (5점)","0":"미응시 / 300점 미만"};
   var EXCHANGE_LABELS = {"5":"16주 이상 (5점)","3":"8주 이상 ~ 16주 미만 (3점)","0":"해당 없음"};
 
@@ -2076,7 +2097,8 @@
       case "opensource":
         if(!singleState.opensource) return "해당 없음";
         var osLink = (singleState.opensourceLink||"").trim();
-        return "공개 기여 실적 있음" + (osLink ? (" · " + escapeHtml(osLink)) : "") + (os.st === "public" ? " (공개 확인됨)" : " (공개 여부 확인 필요)");
+        return "공개 기여 실적 있음" + (osLink ? (" · " + escapeHtml(osLink)) : "") + (os.st === "public" ? " (공개 확인됨)" : " (공개 여부 확인 필요)")
+          + "<br>" + OS_CLASS.map(function(f){ return f.label + ": " + escapeHtml(String(singleState[f.k]||"").trim() || "—"); }).join(" · ");
       case "job":
         return singleState.job ? "재학중 SW·AI 산업체 취업 해당" : "해당 없음";
       default:
@@ -2541,6 +2563,7 @@
       missing: CAT_META.filter(function(c){ return hasContent(c.key) && !(uploadedDocs[c.key]||[]).length; }),
       paperNoUrl: (entryData.paper||[]).filter(function(e){ return !looksLikeUrl(e.url); }).length,
       osLink: (singleState.opensource && os.st !== "public" && os.st !== "unknown") ? os.st : "",
+      osClass: osClassMissing(),
       exhibitInfo: singleState.exhibit !== "none" && !(($("#info-exhibit-project").value||"").trim())
     };
   }
@@ -2554,13 +2577,14 @@
     var pr = evidenceProblems();
     $all(".doc-upload.need-doc").forEach(function(b){ b.classList.remove("need-doc"); });
     $all(".need-input").forEach(function(b){ b.classList.remove("need-input"); });
-    if(!pr.missing.length && !pr.paperNoUrl && !pr.exhibitInfo && !pr.osLink){
+    if(!pr.missing.length && !pr.paperNoUrl && !pr.exhibitInfo && !pr.osLink && !pr.osClass.length){
       if(shown) setReveal(box, false);
       return false;
     }
     if(!force && !shown) return true;
     pr.missing.forEach(function(c){ var b = $("#docupload-" + c.key); if(b) b.classList.add("need-doc"); });
-    if(pr.osLink && pr.osLink !== "checking") $("#linkfield-opensource").classList.add("need-input");
+    if(pr.osLink && pr.osLink !== "checking") $("#osLinkBox").classList.add("need-input");
+    pr.osClass.forEach(function(f){ $(f.id).parentNode.classList.add("need-input"); });
     if(pr.exhibitInfo){ var ef = $("#linkfield-exhibit-project"); if(ef) ef.classList.add("need-input"); }
     if(pr.paperNoUrl){
       $all("#list-paper .entry-extra").forEach(function(x){
@@ -2585,6 +2609,9 @@
         pr.osLink === "format" ? "<b>공개 링크</b>의 주소를 정확히 입력해 주세요." :
         "<b>공개 링크</b>를 입력해 주세요.") + "</div>";
       if(force && pr.osLink === "private") osCheck(true);
+    }
+    if(pr.osClass.length){
+      html += (html ? "<div style=\"margin-top:6px;\"></div>" : "") + "<div>07. 오픈소스SW 공개 기여: <b>" + pr.osClass.map(function(f){ return f.label; }).join(", ") + "</b>을 입력해 주세요.</div>";
     }
     showSignWarn(box, html, true);
     if(force){
@@ -2820,6 +2847,9 @@
         exchange: singleState.exchange,
         opensource: singleState.opensource,
         opensourceLink: singleState.opensourceLink,
+        osCourse: singleState.osCourse,
+        osProf: singleState.osProf,
+        osSection: singleState.osSection,
         job: singleState.job
       },
       entries: {
@@ -3006,7 +3036,7 @@
         });
       }
       if(rec.single){
-        ["exhibit","topcit","exchange","opensource","opensourceLink","job"].forEach(function(k){
+        ["exhibit","topcit","exchange","opensource","opensourceLink","osCourse","osProf","osSection","job"].forEach(function(k){
           if(rec.single[k] !== undefined) singleState[k] = rec.single[k];
         });
       }
@@ -3031,6 +3061,7 @@
         if(rec.sign.confirm) $("#sign-confirm").checked = !!rec.sign.confirm;
       }
       if(singleState.opensourceLink) $("#link-opensource").value = singleState.opensourceLink;
+      OS_CLASS.forEach(function(f){ if(singleState[f.k]) $(f.id).value = singleState[f.k]; });
     }catch(e){
       /* 저장된 기록이 어떤 이유로든 손상돼 있어도 빈 화면으로라도 정상 동작해야 하므로 무시 */
     }
@@ -3107,6 +3138,13 @@
       singleState.opensourceLink = $("#link-opensource").value;
       saveState();
       osCheckSoon();
+    });
+    OS_CLASS.forEach(function(f){
+      $(f.id).addEventListener("input", function(){
+        singleState[f.k] = $(f.id).value;
+        saveState();
+        renderEvidenceWarn(false);
+      });
     });
 
     ["internship","startup","labintern","paper","contest","volunteer"].forEach(wireEntryCategory);
