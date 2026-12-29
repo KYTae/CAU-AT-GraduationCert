@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="ko">
 <meta charset="utf-8">
 <title>SW졸업인증 자가진단</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -200,13 +202,14 @@
     transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease;
   }
   .pill:active{transform:scale(.97);}
-  .pill input{display:none;}
+  .pill{position:relative;}
+  .pill input{position:absolute;left:14px;bottom:8px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none;}
   .pill:hover{border-color:var(--accent);}
   .pill.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500;}
   .field-block{display:flex;flex-direction:column;gap:8px;}
   .field-label{font-size:13px;color:var(--ink-soft);font-weight:500;}
   .elig-note{
-    margin-top:6px;padding:14px 16px;border-radius:12px;background:var(--surface-alt);
+    margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--surface-alt);
     border:1px dashed var(--border);font-size:13px;color:var(--ink-soft);
   }
   .elig-note b{color:var(--ink);}
@@ -332,7 +335,11 @@
   .need-input input{border-color:var(--fail)!important;background:var(--fail-soft)!important;box-shadow:0 0 0 3px var(--fail-soft)!important;}
   .need-input input::placeholder{color:var(--fail);opacity:.7;}
   .doc-upload.need-doc .upload-btn{border-style:solid;border-color:var(--fail);color:var(--fail);background:var(--fail-soft);}
-  .upload-btn input{display:none;}
+  .upload-btn{position:relative;}
+  .upload-btn input{position:absolute;left:12px;bottom:6px;width:1px;height:1px;opacity:0;pointer-events:none;}
+  .upload-btn:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px;}
+  .upload-err{width:100%;font-size:12px;line-height:1.5;color:var(--fail);font-weight:600;overflow-wrap:anywhere;}
+  .upload-err:empty{display:none;}
   .upload-hint{font-size:11px;color:var(--ink-faint);width:100%;margin-top:2px;}
   .upload-list{display:flex;flex-wrap:wrap;gap:8px;}
   .upload-chip{
@@ -629,7 +636,10 @@
   .upload-btn:active,.form-download:active{transform:scale(.97);}
   .entry .rm{transition:color .15s ease,transform .12s ease;}
   .entry .rm:active{transform:scale(.88);}
-  .acc-btn{transition:color .18s ease;}
+  .acc-btn{transition:color .18s ease;gap:12px;}
+  .acc-btn .chev{flex:none;}
+  #faqAccordion .acc-btn{font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.5;}
+  #faqAccordion .acc-panel b{color:var(--ink);}
   .acc-btn:hover{color:var(--accent);}
   .switch:active::after{transform:scale(.92);}
   .switch.on:active::after{transform:translateX(18px) scale(.92);}
@@ -777,6 +787,55 @@
 
   .page > .footnote{margin-top:22px;}
 
+  /* ---------- 접혀서 안 보이는 칸에는 Tab 키 포커스도 가지 않게 함 ---------- */
+  .doc-upload,.link-field,.exempt-note,.reveal,.sign-warn{
+    visibility:hidden;
+    transition:max-height .35s ease,opacity .3s ease,margin-top .35s ease,transform .3s ease,visibility .35s;
+  }
+  .doc-upload.show,.link-field.show,.exempt-note.show,.reveal.show,.sign-warn.show{visibility:visible;}
+  .acc-panel{visibility:hidden;transition:max-height .3s cubic-bezier(.4,0,.2,1),visibility .3s;}
+  .acc-item.open .acc-panel{visibility:visible;}
+  .switch:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  /* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 자동으로 확대해버리므로 터치 기기에서만 16px */
+  @media (pointer:coarse){ .txt-input,.basic-info input{font-size:16px;} }
+
+  /* ---------- 인쇄 버튼을 거치지 않은 인쇄(Ctrl+P 등) 막기 ----------
+     html.print-ready는 [인쇄/PDF 저장] 버튼이 모든 확인을 통과했을 때만 붙고, 그 뒤에
+     내용을 고치면 바로 떨어짐 → 빈 결과서나 고치기 전 내용이 PDF로 저장되는 일을 막음 */
+  .mini-table{line-height:normal;}
+  .os-status{font-size:12px;line-height:1.5;margin-top:6px;color:var(--ink-faint);}
+  .os-status:empty{display:none;}
+  .os-status.ok{color:var(--pass);font-weight:600;}
+  .os-status.bad{color:var(--fail);font-weight:600;}
+  /* ---------- 모바일 보완 ---------- */
+  button,.pill,.switch,.upload-btn,.form-download,.sign-check,a{touch-action:manipulation;} /* 빠르게 두 번 눌러도 화면이 확대되지 않게 */
+  .doc-upload.need-doc .upload-hint{color:var(--fail);}
+  .score-dock.typing{opacity:0 !important;transform:translateY(130%) !important;pointer-events:none !important;} /* 글자를 입력하는 동안에는 점수 바가 입력칸을 가리지 않게 숨김 */
+  @media (hover:none){ /* 터치 기기에서는 누른 뒤에도 마우스를 올린 색이 남아 있던 것 방지 */
+    .upload-btn:hover{background:var(--accent-soft);color:var(--accent-strong);}
+    .doc-upload.need-doc .upload-btn:hover{background:var(--fail-soft);color:var(--fail);}
+    .form-download:hover{background:var(--accent-soft);color:var(--accent-strong);}
+    .btn:not(.btn-ghost):hover{background:var(--accent);}
+    .btn-ghost:hover{background:transparent;}
+    .acc-item:not(.open) .acc-btn:hover{color:var(--ink);}
+    .entry .rm:hover,.upload-chip .rm:hover{background:none;color:var(--ink-faint);}
+  }
+  .inapp-note{display:none;margin-bottom:22px;padding:14px 16px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:13px;line-height:1.6;font-weight:500;}
+  .inapp-note.show{display:block;}
+  .inapp-note a{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:8px;background:var(--warn);color:var(--surface);font-weight:700;text-decoration:none;}
+  .print-guard{display:none;}
+  @media print{
+    html:not(.print-ready) .cover-page,html:not(.print-ready) .oath-page,
+    html:not(.print-ready) .print-report,html:not(.print-ready) .print-appendix{display:none !important;}
+    html:not(.print-ready) .print-guard{display:block;padding:30mm 10mm;text-align:center;font-size:15px;line-height:1.8;color:#111;}
+    .cover-page table{line-height:normal;}
+    .cover-page td.long,.oath-page p,.oath-sign-row .sign-value,
+    .print-report td,.print-report .report-meta,.print-report .report-elig,
+    .appendix-page .appendix-fname{overflow-wrap:anywhere;}
+    .oath-sign-row .oath-field{min-width:0;}
+    .oath-sign-row .oath-field:last-child{flex:none;}
+  }
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;}
   }
@@ -818,6 +877,8 @@
 </script>
 
 <div class="page">
+
+  <div class="print-guard">아직 결과서가 만들어지지 않았거나, 만든 뒤에 내용이 수정되었습니다.<br>이 창을 닫고 화면의 <b>[진단 결과 + 첨부이미지 인쇄 / PDF 저장]</b> 버튼을 눌러 주세요.</div>
 
   <div class="cover-page" id="coverPage">
     <div class="cover-eyebrow">중앙대학교 예술공학대학 예술공학부 &middot; SW졸업인증제</div>
@@ -884,19 +945,22 @@
     <div class="hero-meta">
       <span><b>담당부서</b> 예술공학대학 교학지원팀</span>
       <span><b>근거</b> 학사운영규정Ⅰ 제66·68조</span>
-      <span><b>제출</b> 졸업예정신고 기간 내 이메일(PDF)</span>
+      <span><b>제출</b> 졸업예정신고 기간 내 이메일(PDF) <span style="display:inline-block;">(기간은 별도 공지)</span></span>
     </div>
   </header>
+
+  <div class="inapp-note no-print" id="inappNote" role="note"></div>
 
   <div class="card no-print submit-guide">
     <div class="section-title"><h2>제출 안내</h2></div>
     <ul>
-      <li>자가진단을 마친 뒤 <b>[진단 결과 + 첨부이미지 인쇄 / PDF 저장]</b>으로 만든 <b>PDF 파일</b>을 <b class="red-txt">졸업예정신고서와 함께</b> <b>이메일로 제출</b>합니다.</li>
-      <li><b>2027년 2월 졸업예정자</b>: <b class="red-txt">2026.12.11.(금)</b><b>까지</b> 고윤태 조교(<a href="mailto:kyt6350@cau.ac.kr">kyt6350@cau.ac.kr</a>)에게 제출</li>
-      <li>파일명: <b>학번_이름_SW졸업인증자가진단.pdf</b> · 메일 제목: <b>[2027년 2월 졸업예정] 학번_이름</b></li>
-      <li>점수를 입력한 <b>모든 항목은 증빙 이미지 첨부가 필수</b>입니다. (논문은 논문 URL도 필수) 증빙이 빠진 항목이 있으면 PDF 저장이 되지 않습니다.</li>
-      <li>PDF 저장은 휴대폰보다 <b>PC에서 진행하는 것을 권장</b>합니다. (휴대폰에서는 레이아웃이 깨지거나 파일명이 바뀔 수 있음)</li>
-      <li><b>졸업인증 지도교수 서명은 교학지원팀에서 일괄 진행</b>하므로, 학생이 지도교수님께 따로 승인을 받으러 갈 필요는 없습니다. (교수님 면담은 필요한 경우에만 별도 안내)</li>
+      <li><b class="red-txt">2027년 2월 졸업예정자 미제출자는 즉시 연락</b> (제출 기한 2026.12.11. 종료)</li>
+      <li><b>제출물</b>: 자가진단 PDF + <a href="https://artech.cau.ac.kr/news/839" target="_blank" rel="noopener">졸업예정신고서</a></li>
+      <li><b>제출·문의</b>: 고윤태 조교 <a href="mailto:kyt6350@cau.ac.kr">kyt6350@cau.ac.kr</a></li>
+      <li><b>메일 제목</b>: [2027년 2월 졸업예정] 학번_이름 &middot; <b>파일명</b>: 학번_이름_SW졸업인증자가진단.pdf</li>
+      <li><b>증빙 이미지</b>: 점수를 입력한 모든 항목에 필수, 논문 URL·오픈소스 공개 링크도 필수 (빠지면 PDF 저장 불가)</li>
+      <li><b>PDF 저장</b>: 휴대폰보다 PC 권장</li>
+      <li><b>지도교수 서명</b>: 교학지원팀에서 일괄 진행 (학생이 따로 받을 필요 없음)</li>
     </ul>
   </div>
 
@@ -953,15 +1017,6 @@
           <div class="exempt-note-inner"><b>기타 대체·감면 인정 대상</b>으로 표시하셨습니다. 이 경우 통과 기준 적용 여부 및 감면 범위는 위 자동 계산과 별개로 결정될 수 있으니, 입력하신 사유를 가지고 <b>졸업인증 지도교수 또는 예술공학대학 교학지원팀과 반드시 상담</b>하시기 바랍니다.</div>
         </div>
 
-        <div class="field-block" style="margin-top:16px;">
-          <div class="field-label">졸업예정 시기</div>
-          <div class="pill-group" id="grp-gradTerm">
-            <label class="pill active"><input type="radio" name="gradTerm" value="2027+" checked>2027년 이후</label>
-            <label class="pill"><input type="radio" name="gradTerm" value="2026-02">2026년 2월</label>
-            <label class="pill"><input type="radio" name="gradTerm" value="2026-08">2026년 8월</label>
-          </div>
-        </div>
-
         <div class="elig-note" id="eligNote"></div>
 
         <div class="basic-info no-print">
@@ -969,10 +1024,11 @@
           <div><label>성명</label><input class="txt-input" id="info-name" placeholder="홍길동"></div>
           <div><label>전공</label><input class="txt-input" id="info-major" placeholder="예술공학부"></div>
           <div><label>졸업인증 지도교수</label><input class="txt-input" id="info-prof" placeholder="모르면 비워두세요"></div>
-          <div><label>휴대전화</label><input class="txt-input" id="info-phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></div>
+          <div><label>휴대전화</label><input class="txt-input" id="info-phone" type="tel" inputmode="numeric" placeholder="010-0000-0000"></div>
           <div><label>이메일</label><input class="txt-input" id="info-email" type="email" placeholder="example@cau.ac.kr"></div>
           <div class="graddate-cell"><label>졸업사정 대상 연월</label><select id="info-graddate"><option value="2026-08">2026년 8월</option><option value="2027-02" selected>2027년 2월</option><option value="2027-08">2027년 8월</option><option value="2028-02">2028년 2월</option><option value="2028-08">2028년 8월</option><option value="2029-02">2029년 2월</option><option value="2029-08">2029년 8월</option><option value="2030-02">2030년 2월</option><option value="2030-08">2030년 8월</option><option value="2031-02">2031년 2월</option><option value="2031-08">2031년 8월</option><option value="2032-02">2032년 2월</option><option value="2032-08">2032년 8월</option></select><div class="field-hint">※ 이번에 졸업예정신고를 하는 시기입니다. <b>졸업유예 예정이어도</b> 이번 신고 시기(2027년 2월)를 선택하세요.</div></div>
         </div>
+        <div class="sign-warn no-print" id="infoWarn"></div>
       </section>
 
       <!-- CATEGORIES -->
@@ -994,7 +1050,7 @@
               <div>캡스톤 디자인 프로젝트를 어느 단계까지 수강했는지에 따라 점수가 정해집니다.</div>
               <ol>
                 <li><b>캡스톤 디자인 프로젝트Ⅰ</b>: Pass / Fail 판정</li>
-                <li><b>캡스톤 디자인 프로젝트Ⅱ</b>: 캡스톤 디자인 프로젝트Ⅰ을 Pass한 학생은 수강 여부를 선택할 수 있으며, 수강한 경우 졸업전시 심사를 받습니다.</li>
+                <li><b>캡스톤 디자인 프로젝트Ⅱ</b>: 캡스톤 디자인 프로젝트Ⅰ을 <b>Pass한 학생만</b> 수강신청할 수 있습니다. 수강 여부는 선택할 수 있으며, 수강한 경우 졸업전시 심사를 받습니다. 졸업전시 희망자는 <b>예외 없이</b> 수강해야 합니다.</li>
               </ol>
               <ul>
                 <li><b>15점</b>: 캡스톤 디자인 프로젝트Ⅱ를 수강하고 졸업전시까지 최종 참여한 경우</li>
@@ -1002,6 +1058,7 @@
                   <ul>
                     <li>캡스톤 디자인 프로젝트Ⅰ에서 Fail을 받은 경우</li>
                     <li>캡스톤 디자인 프로젝트Ⅰ을 Pass했으나 캡스톤 디자인 프로젝트Ⅱ를 수강하지 않은 경우</li>
+                    <li>캡스톤 디자인 프로젝트Ⅱ를 수강하다가 중간에 포기한 경우</li>
                     <li>캡스톤 디자인 프로젝트Ⅱ 수강 중 졸업전시 심사에서 Fail을 받은 경우</li>
                   </ul>
                 </li>
@@ -1088,6 +1145,7 @@
             <div class="cat-titles">
               <h3>신규창업</h3>
               <div class="cat-meta">법인 25점 · 개인 15점 · 예비창업 투자유치 15점 &middot; 여러 건 인정</div>
+              <div class="cat-meta"><b>대표·공동대표만</b> 인정 &middot; 사업자등록증의 업종은 무관</div>
             </div>
             <div class="cat-score"><span class="val" id="score-startup">0</span><div class="cap">점</div></div>
           </div>
@@ -1121,6 +1179,7 @@
           </div>
           <div class="cat-docs">
             <div class="doc-chips"><span class="chip">PRE/SW학부연구생 증명서</span><span class="chip">산단 과제 참여 증명서</span><a class="form-download" download="연구실 인턴 증명서(SW졸업인증 증빙용).hwpx" href="data:application/hwp+zip;base64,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"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5M4.8 7l3.2 3.2L11.2 7M3 13h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>증명서 양식 다운로드(hwpx)</a></div>
+            <div class="doc-hint">산단 과제는 <b>참여 증명서에 적힌 기간만</b> 인정됩니다.<br>발급 방법: <a href="https://irms.cau.ac.kr/" target="_blank" rel="noopener">IRMS(irms.cau.ac.kr)</a> 로그인 → 연구관리 → 과제참여확인서 → 참여과제 체크 후 <b>'참여확인서 출력'</b></div>
             <div class="doc-upload" id="docupload-labintern">
               <label class="upload-btn">+ 증빙 이미지 첨부<input type="file" accept="image/*" multiple data-key="labintern"></label>
               <div class="upload-list" id="upload-list-labintern"></div>
@@ -1166,12 +1225,13 @@
           </div>
           <div class="cat-body">
             <div class="switch-row">
-              <div class="switch" id="sw-opensource" data-on="false"></div>
+              <div class="switch" id="sw-opensource" data-on="false" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-opensource"></div>
               <span class="switch-label" id="lbl-opensource">공개 기여 실적 없음</span>
             </div>
             <div class="link-field" id="linkfield-opensource">
-              <label for="link-opensource">공개 링크 (GitHub 등)</label>
+              <label for="link-opensource">공개 링크 (필수 · 공개 상태여야 PDF 저장 가능)</label>
               <input type="url" class="txt-input" id="link-opensource" placeholder="https://github.com/사용자명/저장소">
+              <div class="os-status" id="osStatus" role="status"></div>
             </div>
           </div>
           <div class="cat-docs">
@@ -1248,7 +1308,7 @@
           </div>
           <div class="cat-body">
             <div class="switch-row">
-              <div class="switch" id="sw-job" data-on="false"></div>
+              <div class="switch" id="sw-job" data-on="false" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-job"></div>
               <span class="switch-label" id="lbl-job">해당 없음</span>
             </div>
           </div>
@@ -1294,7 +1354,7 @@
         <p class="cat-meta" style="margin-bottom:14px;">PDF로 저장하거나 인쇄하기 전에 본인 이름을 서명란에 입력하고 아래 확인란에 체크해 주세요. 서명 내용은 표지 다음 장(서약서)에 함께 인쇄됩니다.</p>
         <div class="field-row">
           <span class="lbl">서명(성명)</span>
-          <input class="txt-input" id="sign-name" placeholder="본인 성명을 입력하세요" style="min-width:220px;">
+          <input class="txt-input" id="sign-name" placeholder="본인 성명을 입력하세요" style="min-width:min(220px,100%);">
         </div>
         <label class="sign-check" style="margin-top:12px;">
           <input type="checkbox" id="sign-confirm">
@@ -1303,9 +1363,15 @@
         <div class="sign-warn" id="signWarn">서명과 확인 체크를 모두 완료해야 인쇄/PDF 저장을 진행할 수 있습니다.</div>
       </section>
 
+      <!-- FAQ -->
+      <section class="card no-print" id="faqCard">
+        <div class="section-title"><span class="num">4</span><h2>자주 묻는 Q&amp;A</h2></div>
+        <div id="faqAccordion"></div>
+      </section>
+
       <!-- REFERENCE -->
       <section class="card no-print">
-        <div class="section-title"><span class="num">4</span><h2>내규 원문 참고</h2></div>
+        <div class="section-title"><span class="num">5</span><h2>내규 원문 참고</h2></div>
         <p class="cat-meta" style="margin-bottom:10px;">※ 제출 방법·기한은 상단 <b>「제출 안내」</b>를 따릅니다. 아래는 내규 원문입니다.</p>
         <div id="accordion"></div>
       </section>
@@ -1344,7 +1410,7 @@
   <p class="footnote no-print">본 페이지는 학생 편의를 위한 자가진단 도구이며, 공식 통과 판정은 졸업인증 지도교수의 확인·승인 및 학부 졸업사정위원회 심의를 거쳐 최종 확정됩니다.<br>
       「SW졸업인증제 운영에 관한 내규」 2025.12.26. 제정 · 담당부서: 중앙대학교 예술공학대학 교학지원팀<br>
       제작자: 조교 고윤태<br>
-      업데이트 · 2026. 12. 01.</p>
+      업데이트 · 2026. 12. 29.</p>
 
   <div class="score-dock no-print" id="scoreDock" aria-hidden="true">
     <button type="button" class="score-dock-inner" id="scoreDockBtn" tabindex="-1">
@@ -1719,7 +1785,7 @@
 
   var scores = {}; // key -> {earned, docLabel}
   var entryData = { internship:[], startup:[], labintern:[], paper:[], contest:[], volunteer:[] };
-  var eligState = { studentType:"main", cohort:"legacy", gradTerm:"2027+", foreign:"no", exempt:"no" };
+  var eligState = { studentType:"main", cohort:"legacy", foreign:"no", exempt:"no" };
   var singleState = { exhibit:"none", topcit:"0", exchange:"0", opensource:false, opensourceLink:"", job:false };
   var signState = { name:"", confirm:false };
   var uidCounter = 1;
@@ -1734,7 +1800,9 @@
   /* 휴대전화 입력칸: 숫자만 남기고 최대 11자리까지만 받은 뒤, 입력하는 중에도
      바로바로 3-4-4 자리로 하이픈(-)을 자동으로 넣어줌 (예: 01012345678 → 010-1234-5678). */
   function formatPhoneNumber(v){
-    var d = (v||"").replace(/\D/g,"").slice(0,11);
+    var d = (v||"").replace(/\D/g,"");
+    if(/^820?10/.test(d)) d = "0" + d.replace(/^820?/,""); // +82 10-… 형식(휴대폰 자동 완성·연락처 복사)
+    d = d.slice(0,11);
     if(d.length <= 3) return d;
     if(d.length <= 7) return d.slice(0,3) + "-" + d.slice(3);
     return d.slice(0,3) + "-" + d.slice(3,7) + "-" + d.slice(7,11);
@@ -1744,11 +1812,19 @@
      페이지는 항상 빈 상태로 시작합니다(초안 자동 저장/복원 없음). 대신 사용자가
      무언가 입력한 뒤 창을 닫으려 하면 브라우저 기본 이탈 경고가 뜨도록
      dirty 플래그만 메모리에 유지합니다. */
-  function saveState(){ dirty = true; }
+  function saveState(){
+    dirty = true;
+    document.documentElement.classList.remove("print-ready"); // 내용이 바뀌면 이미 만든 결과서는 무효
+  }
+  /* 메일 주소를 눌러 메일 앱을 여는 것은 페이지를 떠나는 게 아니므로 이탈 경고를 띄우지 않음 */
+  var skipUnloadUntil = 0;
+  document.addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest('a[href^="mailto:"]')) skipUnloadUntil = Date.now() + 1000;
+  }, true);
   function loadState(){ /* 의도적으로 아무 것도 복원하지 않음: 항상 초기 페이지로 시작 */ }
 
   window.addEventListener("beforeunload", function(e){
-    if(dirty){
+    if(dirty && Date.now() > skipUnloadUntil){
       e.preventDefault();
       e.returnValue = "";
       return "";
@@ -1777,7 +1853,7 @@
 
   function threshold(){
     if(eligState.studentType === "double") return {value:15, basis:"복수전공"};
-    if(eligState.cohort === "new") return {value:30, basis:"주전공 · 2027학년도부터 입학·편입·전과 / 복수전공 합격"};
+    if(eligState.cohort === "new") return {value:30, basis:"주전공 · 2027학년도부터 입학·편입·전과"};
     return {value:20, basis:"주전공 · 2026학년도까지 입학(경과조치)"};
   }
 
@@ -1802,9 +1878,6 @@
         note = "2026학년도까지 복수전공 합격자는 <b>경과조치</b> 대상으로, SW졸업인증제 통과가 <b>필수</b>이며, 통과 기준은 <b>15점</b>입니다.";
       }
     }
-    if(eligState.gradTerm !== "2027+"){
-      note += " 다만 <b>2026년 " + (eligState.gradTerm==="2026-02"?"2월":"8월") + " 졸업예정자</b>는 기존 예술공학대학 졸업작품전시 규정 적용이 원칙이며, 학부에서 정한 절차에 따라 SW졸업인증제 적용 여부를 선택할 수 있습니다.";
-    }
     setTextSmooth($("#eligNote"), note, true);
     $("#basisLine").textContent = th.basis;
     $("#totalDenom").textContent = "/ " + th.value + "점";
@@ -1827,11 +1900,15 @@
     function paint(){
       sw.classList.toggle("on", !!singleState[key]);
       sw.setAttribute("data-on", singleState[key] ? "true":"false");
+      sw.setAttribute("aria-checked", singleState[key] ? "true":"false");
       $(labelId).textContent = singleState[key] ? onLabel : offLabel;
     }
     sw.addEventListener("click", function(){
       singleState[key] = !singleState[key];
       paint(); recalcAll(); saveState();
+    });
+    sw.addEventListener("keydown", function(e){
+      if(e.key === " " || e.key === "Enter"){ e.preventDefault(); sw.click(); }
     });
     paint();
   }
@@ -1854,6 +1931,8 @@
         recalcAll(); saveState();
       });
     });
+    // 저장한 파일을 다시 열었을 때 선택된 버튼이 눌린 모양으로 보이도록 맞춤(점수만 맞고 버튼은 "미수강"으로 보이던 문제)
+    $all(".pill", group).forEach(function(p){ p.classList.toggle("active", $("input", p).checked); });
     updateExhibitProjectReveal();
     $("#info-exhibit-project").addEventListener("input", function(){ saveState(); renderEvidenceWarn(false); });
   }
@@ -1975,7 +2054,7 @@
         return;
       }
       var match = f.opts.filter(function(o){ return o[0] === entry[f.name]; })[0];
-      parts.push(match ? match[1] : entry[f.name]);
+      parts.push(escapeHtml(match ? match[1] : (entry[f.name] || "")));
     });
     return parts.join(" · ");
   }
@@ -1984,7 +2063,7 @@
     switch(c.key){
       case "exhibit":
         var exhibitBase = singleState.exhibit === "pass" ? "졸업전시 최종 참여 (15점)" : (singleState.exhibit === "fail" ? "캡스톤 디자인 프로젝트Ⅰ 수강 (5점)" : "캡스톤 디자인 프로젝트Ⅰ 미수강");
-        var exhibitProjectVal = ($("#info-exhibit-project").value||"").trim();
+        var exhibitProjectVal = singleState.exhibit === "none" ? "" : ($("#info-exhibit-project").value||"").trim(); // 미수강으로 바꾼 뒤 남아 있는 팀명은 인쇄하지 않음
         return exhibitBase + (exhibitProjectVal ? (" · 팀명/프로젝트명: " + escapeHtml(exhibitProjectVal)) : "");
       case "topcit":
         return TOPCIT_LABELS[singleState.topcit] || "미입력";
@@ -1993,7 +2072,7 @@
       case "opensource":
         if(!singleState.opensource) return "해당 없음";
         var osLink = (singleState.opensourceLink||"").trim();
-        return "공개 기여 실적 있음" + (osLink ? (" · " + escapeHtml(osLink)) : "");
+        return "공개 기여 실적 있음" + (osLink ? (" · " + escapeHtml(osLink)) : "") + (os.st === "public" ? " (공개 확인됨)" : " (공개 여부 확인 필요)");
       case "job":
         return singleState.job ? "재학중 SW·AI 산업체 취업 해당" : "해당 없음";
       default:
@@ -2054,6 +2133,8 @@
         saveState();
         if(key === "paper") renderEvidenceWarn(false);
       });
+      input.id = "entry-input-" + (uidCounter++);
+      label.htmlFor = input.id;
       extra.appendChild(label);
       extra.appendChild(input);
       if(extraField.hint){
@@ -2097,6 +2178,7 @@
      끊긴 것처럼 보이므로, 항목 카드와 동일한 방식(실측 높이→0, opacity, 여백)으로
      맞춰준다. */
   function hideEmptyHint(wrapEl){
+    wrapEl.classList.add("leaving"); // 사라지는 중인 안내는 "안내가 있다"고 세지 않음(추가 직후 바로 삭제할 때 안내가 안 나오던 문제)
     var current = wrapEl.scrollHeight;
     wrapEl.style.maxHeight = current + "px";
     void wrapEl.offsetHeight; // 실측 높이를 먼저 확정한 뒤에 0으로 줄여야 매끄럽게 전환됨
@@ -2143,7 +2225,7 @@
   function addEntryRow(key, entry){
     var def = ENTRY_DEFS[key];
     var listEl = $(def.list);
-    var emptyHint = listEl.querySelector(".empty-hint-wrap");
+    var emptyHint = listEl.querySelector(".empty-hint-wrap:not(.leaving)");
     if(emptyHint) hideEmptyHint(emptyHint);
     var wrap = createEntryRow(key, entry);
     wrap.style.overflow = "hidden";
@@ -2164,6 +2246,10 @@
         wrap.style.overflow = "";
       }
     });
+    // 다른 탭으로 옮겨가는 등으로 전환 완료 신호가 오지 않아도 높이 제한이 남지 않게 함
+    setTimeout(function(){
+      if(!wrap._removing){ wrap.style.maxHeight = ""; wrap.style.overflow = ""; }
+    }, 450);
   }
 
   /* 실적 삭제 시 자연스럽게 접히며 사라지는 애니메이션. 점수/합계는 클릭 즉시
@@ -2172,6 +2258,8 @@
      시작되며, "auto/없음" 상태에서 바로 0으로 바꾸면 브라우저가 중간 과정 없이
      즉시 사라지게(=끝에서 딱 끊기는 느낌) 처리해버린다. */
   function removeEntryRow(key, entry, wrap){
+    if(wrap._removing) return;
+    wrap._removing = true;
     var def = ENTRY_DEFS[key];
     var listEl = $(def.list);
     entryData[key] = entryData[key].filter(function(e2){ return e2 !== entry; });
@@ -2195,7 +2283,7 @@
        펼쳐지는 것을 동시에 진행함 — 순서대로 하면 목록이 0까지 완전히 줄었다가
        다시 늘어나며 한 번 출렁이는 것처럼 보이기 때문(같은 시간·같은 곡선이라
        전체 높이는 한 방향으로만 매끄럽게 줄어듦). */
-    if(entryData[key].length === 0 && !listEl.querySelector(".empty-hint-wrap")){
+    if(entryData[key].length === 0 && !listEl.querySelector(".empty-hint-wrap:not(.leaving)")){
       showEmptyHint(listEl);
     }
     wrap.addEventListener("transitionend", function handler(e){
@@ -2233,18 +2321,39 @@
       var img = new Image();
       img.onload = function(){
         var w = img.naturalWidth, h = img.naturalHeight;
+        if(!w || !h){ cb(null, null, null); return; }
+        /* 스크롤 캡처처럼 아주 긴 이미지는 통째로 줄이면 글자를 읽을 수 없으므로, 읽을 수 있는
+           크기를 유지한 채 위에서부터 조금씩 겹치게 나눠 여러 쪽으로 인쇄함(최대 12쪽) */
+        if(h / w > 2.5){
+          var sw = Math.min(1080, w), k = sw / w;
+          var sh = Math.max(Math.round(sw * 1.35), Math.ceil(h * k / 11.5));
+          var step = Math.round(sh * 0.96), parts = [];
+          for(var y = 0; y === 0 || y + (sh - step) < h * k; y += step){
+            var ph = Math.min(sh, Math.round(h * k) - y);
+            var pc = document.createElement("canvas");
+            pc.width = sw; pc.height = ph;
+            var px = pc.getContext("2d");
+            px.fillStyle = "#fff"; px.fillRect(0, 0, sw, ph);
+            px.drawImage(img, 0, y / k, w, ph / k, 0, 0, sw, ph);
+            parts.push({dataUrl:pc.toDataURL("image/jpeg", 0.85), width:sw, height:ph});
+          }
+          cb(parts[0].dataUrl, sw, parts[0].height, parts);
+          return;
+        }
         var scale = Math.min(1, MAX_UPLOAD_DIM / Math.max(w,h));
         var cw = Math.max(1, Math.round(w*scale)), ch = Math.max(1, Math.round(h*scale));
         var canvas = document.createElement("canvas");
         canvas.width = cw; canvas.height = ch;
         var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; // 투명 배경 PNG가 JPG로 바뀌면서 검게 나오지 않도록 흰 바탕을 먼저 칠함
+        ctx.fillRect(0, 0, cw, ch);
         ctx.drawImage(img, 0, 0, cw, ch);
         var dataUrl;
         try{ dataUrl = canvas.toDataURL("image/jpeg", 0.85); }
         catch(e){ dataUrl = reader.result; }
         cb(dataUrl, cw, ch);
       };
-      img.onerror = function(){ cb(reader.result, null, null); };
+      img.onerror = function(){ cb(null, null, null); }; // 열 수 없는 파일(HEIC·PDF·손상 파일)은 증빙으로 넣지 않음
       img.src = reader.result;
     };
     reader.onerror = function(){ cb(null, null, null); };
@@ -2259,12 +2368,14 @@
       var chip = el("div","upload-chip");
       var img = document.createElement("img");
       img.src = item.dataUrl; img.alt = item.name;
-      var fname = el("span","fname", item.name);
+      var fname = el("span","fname"); fname.textContent = item.name; fname.title = item.name;
       var rm = el("button","rm","✕");
       rm.type = "button";
+      rm.setAttribute("aria-label", item.name + " 삭제");
       rm.addEventListener("click", function(){
         uploadedDocs[key].splice(idx,1);
         renderUploadList(key);
+        saveState();
       });
       chip.appendChild(img); chip.appendChild(fname); chip.appendChild(rm);
       listEl.appendChild(chip);
@@ -2273,21 +2384,44 @@
     if(booted) renderEvidenceWarn(false);
   }
 
+  /* 여러 장을 한 번에 골라도 고른 순서 그대로 붙도록 한 장씩 차례로 처리함 */
+  var pendingUploads = 0;
   function wireUploads(){
     $all(".doc-upload input[type=file]").forEach(function(input){
       var key = input.getAttribute("data-key");
-      input.addEventListener("change", function(){
-        var files = Array.prototype.slice.call(input.files||[]);
-        files.forEach(function(file){
-          if(file.type.indexOf("image/") !== 0) return;
-          downscaleImage(file, function(dataUrl, w, h){
-            if(!dataUrl) return;
-            uploadedDocs[key].push({name:file.name, dataUrl:dataUrl, width:w, height:h});
+      var errEl = el("div","upload-err");
+      errEl.setAttribute("role","alert");
+      var hint = $(".upload-hint", $("#docupload-"+key));
+      hint.parentNode.insertBefore(errEl, hint);
+      var queue = [], running = false, failed = [];
+      function next(){
+        if(!queue.length){
+          running = false;
+          errEl.textContent = failed.length ? (failed.join(", ") + " 파일은 첨부하지 못했습니다. JPG·PNG 이미지로 바꾸거나 화면을 캡처해서 다시 첨부해 주세요.") : "";
+          return;
+        }
+        running = true;
+        var file = queue.shift();
+        downscaleImage(file, function(dataUrl, w, h, parts){
+          pendingUploads--;
+          if(dataUrl){
+            uploadedDocs[key].push({name:file.name, dataUrl:dataUrl, width:w, height:h, parts:parts || null});
             renderUploadList(key);
             saveState();
-          });
+          } else {
+            failed.push(file.name);
+          }
+          next();
         });
+      }
+      input.addEventListener("change", function(){
+        var files = Array.prototype.slice.call(input.files||[]);
         input.value = "";
+        if(!files.length) return;
+        if(!running){ failed = []; errEl.textContent = ""; }
+        pendingUploads += files.length;
+        queue = queue.concat(files);
+        if(!running) next();
       });
     });
   }
@@ -2301,10 +2435,18 @@
     var nameVal = ($("#sign-name").value||"").trim();
     var infoNameVal = ($("#info-name").value||"").trim();
     var confirmed = $("#sign-confirm").checked;
-    var valid = !!(nameVal && confirmed && infoNameVal && infoNameVal === nameVal);
-    if(valid){
-      setReveal($("#signWarn"), false);
-    }
+    if(nameVal && confirmed && (!infoNameVal || infoNameVal === nameVal)) setReveal($("#signWarn"), false);
+    var iw = $("#infoWarn");
+    if(iw._need && ($(iw._need).value||"").trim()){ iw._need = null; setReveal(iw, false); }
+  }
+  /* 학번·성명이 비었을 때는 그 입력칸 바로 아래에 안내를 띄움(예전에는 멀리 떨어진 서명란에 떠서 보이지 않았음) */
+  function needInfo(sel, msg){
+    var iw = $("#infoWarn");
+    iw._need = sel;
+    setReveal($("#signWarn"), false);
+    showSignWarn(iw, msg);
+    $(sel).focus({preventScroll:true});
+    $(sel).scrollIntoView({behavior:"smooth", block:"center"});
   }
 
   function applySafeImageSize(img, item, hasIntro){
@@ -2326,10 +2468,75 @@
   }
 
   /* 증빙 누락 점검. 누락 항목(점수 있는데 이미지 0장)과 URL 없는 논문 건수를 돌려줌 */
+  /* 논문 URL 칸에 "없음" 같은 말만 적고 넘어가지 않도록 주소(또는 DOI) 모양인지만 확인 */
+  function looksLikeUrl(v){ return /^\S+\.\S+$/.test((v||"").trim()); }
+  /* ---------------- 오픈소스 공개 링크 확인 ----------------
+     GitHub 주소는 GitHub 공개 조회 주소(api.github.com)에 로그인 없이 물어봐서, 보이지 않으면
+     비공개(또는 없는 주소)로 보고 인쇄를 막음. GitHub가 아닌 곳이거나 조회가 안 되는 상황(인터넷
+     끊김, 시간당 조회 횟수 초과)에서는 막지 않고 결과서에 "공개 여부 확인 필요"로 표시함.
+     상태: empty / format / checking / public / private / unknown */
+  var os = {st:"empty", timer:null, seq:0, last:0};
+  var OS_MSG = {
+    checking:["", "공개 상태인지 확인하고 있습니다…"],
+    public:["ok", "공개 상태로 확인되었습니다."],
+    private:["bad", "비공개이거나 없는 주소입니다. GitHub에서 공개(Public)로 바꾼 뒤 다시 확인해 주세요."],
+    format:["bad", "저장소 주소를 정확히 입력해 주세요. (예: https://github.com/사용자명/저장소)"],
+    unknown:["", "공개 여부를 자동으로 확인할 수 없습니다. 로그인하지 않아도 열리는 링크인지 직접 확인해 주세요."]
+  };
+  function osApiUrl(v){ // 조회 주소 / "" = GitHub가 아님 / null = 형식 오류
+    if(!looksLikeUrl(v)) return null;
+    var u;
+    try{ u = new URL(/^https?:\/\//i.test(v) ? v : "https://" + v); }catch(e){ return null; }
+    var host = u.hostname.toLowerCase().replace(/^www\./, "");
+    var seg = u.pathname.split("/").filter(Boolean);
+    var api = "https://api.github.com/";
+    if(host === "github.com"){
+      if(seg.length < 2) return null; // 첫 화면·프로필 주소는 실적(저장소)을 확인할 수 없으므로 저장소 주소를 받음
+      return api + "repos/" + seg[0] + "/" + seg[1].replace(/\.git$/i, "");
+    }
+    if(host === "gist.github.com") return seg.length ? api + "gists/" + seg[seg.length-1] : null;
+    return "";
+  }
+  function osSet(st){
+    os.st = st;
+    var m = OS_MSG[st] || ["", ""], box = $("#osStatus");
+    box.className = "os-status " + m[0];
+    box.textContent = m[1];
+    if(booted) renderEvidenceWarn(false);
+  }
+  function osCheck(quiet){
+    clearTimeout(os.timer);
+    var seq = ++os.seq, v = (singleState.opensourceLink||"").trim();
+    if(!v){ osSet("empty"); return; }
+    var url = osApiUrl(v);
+    if(url === null){ osSet("format"); return; }
+    if(url === "" || !window.fetch){ osSet("unknown"); return; }
+    if(!quiet) osSet("checking");
+    os.last = Date.now();
+    var done = function(st){ if(seq === os.seq){ clearTimeout(os.timer); os.seq++; osSet(st); } };
+    os.timer = setTimeout(function(){ done("unknown"); }, 6000);
+    fetch(url, {credentials:"omit", cache:"no-store"}).then(function(r){
+      done(r.ok ? "public" : ((r.status === 404 || r.status === 451) ? "private" : "unknown"));
+    }).catch(function(){ done("unknown"); });
+  }
+  function osCheckSoon(){
+    clearTimeout(os.timer);
+    os.seq++;
+    var v = (singleState.opensourceLink||"").trim();
+    if(!v){ osSet("empty"); return; }
+    osSet("checking");
+    os.timer = setTimeout(osCheck, 700);
+  }
+  /* GitHub에서 공개로 바꾸고 이 화면으로 돌아오면 자동으로 다시 확인 */
+  window.addEventListener("focus", function(){
+    if(singleState.opensource && os.st === "private" && Date.now() - os.last > 3000) osCheck(true);
+  });
+
   function evidenceProblems(){
     return {
       missing: CAT_META.filter(function(c){ return hasContent(c.key) && !(uploadedDocs[c.key]||[]).length; }),
-      paperNoUrl: (entryData.paper||[]).filter(function(e){ return !((e.url||"").trim()); }).length,
+      paperNoUrl: (entryData.paper||[]).filter(function(e){ return !looksLikeUrl(e.url); }).length,
+      osLink: (singleState.opensource && os.st !== "public" && os.st !== "unknown") ? os.st : "",
       exhibitInfo: singleState.exhibit !== "none" && !(($("#info-exhibit-project").value||"").trim())
     };
   }
@@ -2343,17 +2550,18 @@
     var pr = evidenceProblems();
     $all(".doc-upload.need-doc").forEach(function(b){ b.classList.remove("need-doc"); });
     $all(".need-input").forEach(function(b){ b.classList.remove("need-input"); });
-    if(!pr.missing.length && !pr.paperNoUrl && !pr.exhibitInfo){
+    if(!pr.missing.length && !pr.paperNoUrl && !pr.exhibitInfo && !pr.osLink){
       if(shown) setReveal(box, false);
       return false;
     }
     if(!force && !shown) return true;
     pr.missing.forEach(function(c){ var b = $("#docupload-" + c.key); if(b) b.classList.add("need-doc"); });
+    if(pr.osLink && pr.osLink !== "checking") $("#linkfield-opensource").classList.add("need-input");
     if(pr.exhibitInfo){ var ef = $("#linkfield-exhibit-project"); if(ef) ef.classList.add("need-input"); }
     if(pr.paperNoUrl){
       $all("#list-paper .entry-extra").forEach(function(x){
         var inp = $("input[type=url]", x);
-        if(inp && !(inp.value||"").trim()) x.classList.add("need-input");
+        if(inp && !looksLikeUrl(inp.value)) x.classList.add("need-input");
       });
     }
     var html = "";
@@ -2364,17 +2572,28 @@
       html += (html ? "<div style=\"margin-top:6px;\"></div>" : "") + "<div>01. 캡스톤 디자인 프로젝트 항목의 <b>팀명 또는 프로젝트명</b>을 입력해 주세요.</div>";
     }
     if(pr.paperNoUrl){
-      html += (html ? "<div style=\"margin-top:6px;\"></div>" : "") + "<div>논문 게재/발표 실적 중 <b>논문 URL이 입력되지 않은 항목이 " + pr.paperNoUrl + "건</b> 있습니다. 논문 URL은 필수입니다.</div>";
+      html += (html ? "<div style=\"margin-top:6px;\"></div>" : "") + "<div>논문 게재/발표 실적 중 <b>논문 URL이 없거나 주소 형식이 아닌 항목이 " + pr.paperNoUrl + "건</b> 있습니다. 논문 URL은 필수입니다.</div>";
+    }
+    if(pr.osLink){
+      html += (html ? "<div style=\"margin-top:6px;\"></div>" : "") + "<div>07. 오픈소스SW 공개 기여: " + (
+        pr.osLink === "checking" ? "링크가 공개 상태인지 확인하고 있습니다. 잠시 후 다시 눌러 주세요." :
+        pr.osLink === "private" ? "링크가 <b>비공개이거나 없는 주소</b>입니다. 공개(Public)로 바꾼 뒤 다시 눌러 주세요." :
+        pr.osLink === "format" ? "<b>공개 링크</b>의 주소를 정확히 입력해 주세요." :
+        "<b>공개 링크</b>를 입력해 주세요.") + "</div>";
+      if(force && pr.osLink === "private") osCheck(true);
     }
     showSignWarn(box, html, true);
     if(force){
-      var target = pr.missing.length ? $("#docupload-" + pr.missing[0].key) : (pr.exhibitInfo ? $("#linkfield-exhibit-project") : $("#list-paper"));
+      var target = pr.missing.length ? $("#docupload-" + pr.missing[0].key) : (pr.exhibitInfo ? $("#linkfield-exhibit-project") : (pr.paperNoUrl ? $("#list-paper") : $("#linkfield-opensource")));
       if(target) target.scrollIntoView({behavior:"smooth", block:"center"});
     }
     return true;
   }
 
+  var lastPrintAt = 0;
+  function runPrint(){ window.print(); lastPrintAt = Date.now(); }
   function buildAppendixAndPrint(){
+    if(Date.now() - lastPrintAt < 1000) return; // 버튼을 연달아 눌러 인쇄 창이 두 번 뜨는 것 방지
     var nameVal = ($("#sign-name").value||"").trim();
     var infoNameVal = ($("#info-name").value||"").trim();
     var confirmed = $("#sign-confirm").checked;
@@ -2388,15 +2607,11 @@
       return;
     }
     if(!infoIdVal){
-      showSignWarn(warnEl, "① 적용 기준 확인 칸에 학번을 먼저 입력해주세요. (PDF 파일명에 사용됩니다)");
-      $("#info-id").scrollIntoView({behavior:"smooth", block:"center"});
-      $("#info-id").focus();
+      needInfo("#info-id", "학번을 입력해 주세요. (PDF 파일명에 사용됩니다)");
       return;
     }
     if(!infoNameVal){
-      showSignWarn(warnEl, "① 적용 기준 확인 칸에 성명을 먼저 입력해주세요.");
-      $("#info-name").scrollIntoView({behavior:"smooth", block:"center"});
-      $("#info-name").focus();
+      needInfo("#info-name", "성명을 입력해 주세요.");
       return;
     }
     if(infoNameVal !== nameVal){
@@ -2407,11 +2622,13 @@
     }
     /* 증빙 필수: 점수를 선택·입력한 항목은 증빙 이미지가 1장 이상 있어야 하고,
        논문 실적은 건마다 논문 URL을 입력해야 인쇄/PDF 저장을 진행함 */
-    if(renderEvidenceWarn(true)){
-      setReveal(warnEl, false);
+    setReveal(warnEl, false);
+    setReveal($("#infoWarn"), false);
+    if(pendingUploads > 0){
+      showSignWarn($("#printWarn"), "첨부한 이미지를 처리하고 있습니다. 잠시 후 다시 눌러 주세요.");
       return;
     }
-    warnEl.classList.remove("show");
+    if(renderEvidenceWarn(true)) return;
     setReveal($("#printWarn"), false);
 
     var th = threshold();
@@ -2445,6 +2662,9 @@
     $("#cover-total").textContent = total + " / " + th.value + "점";
     $("#cover-status").textContent = statusLabel;
     $("#cover-date").textContent = dateStr;
+
+    // 아주 긴 값만 칸 안에서 강제로 줄바꿈(보통 길이의 이메일 등은 중간에 끊기지 않게 함)
+    $all("#coverPage td").forEach(function(td){ td.classList.toggle("long", /\S{26,}/.test(td.textContent)); });
 
     $("#oath-name-inline").textContent = $("#info-name").value.trim() || nameVal;
     $("#oath-id-inline").textContent = $("#info-id").value.trim() || "—";
@@ -2486,6 +2706,7 @@
       if(!files || files.length===0) return;
       var no = ("0"+c.no).slice(-2);
       files.forEach(function(item, idx){
+       (item.parts || [item]).forEach(function(part, pi, all){
         var page = el("div","appendix-page");
         if(isFirstAppendixPage){
           page.classList.add("has-intro");
@@ -2493,14 +2714,15 @@
           page.appendChild(el("div","appendix-sub","자가진단 화면에서 첨부한 이미지가 항목 번호 순으로 첨부됩니다. 항목당 이미지 한 장씩 별도 페이지로 인쇄됩니다."));
           isFirstAppendixPage = false;
         }
-        var labelText = no + ". " + c.label + (files.length>1 ? " (첨부 이미지 " + (idx+1) + "/" + files.length + ")" : " (첨부 이미지)");
+        var labelText = no + ". " + c.label + (files.length>1 ? " (첨부 이미지 " + (idx+1) + "/" + files.length + ")" : " (첨부 이미지)") + (all.length>1 ? " · 긴 이미지 나눔 " + (pi+1) + "/" + all.length : "");
         page.appendChild(el("div","appendix-label", labelText));
         var img = document.createElement("img");
-        img.src = item.dataUrl;
-        applySafeImageSize(img, item, page.classList.contains("has-intro"));
+        img.src = part.dataUrl;
+        applySafeImageSize(img, part, page.classList.contains("has-intro"));
         page.appendChild(img);
-        page.appendChild(el("div","appendix-fname", item.name));
+        page.appendChild(el("div","appendix-fname", escapeHtml(item.name)));
         appendix.appendChild(page);
+       });
       });
     });
     /* PDF로 저장할 때 기본 파일명이 공지된 제출 형식(학번_이름_SW졸업인증자가진단)으로
@@ -2516,8 +2738,15 @@
        PDF 파일명으로 써버리므로, 인쇄용 내용만 담은 새 창을 열어 그 창에서 인쇄함 */
     var inFrame = true;
     try{ inFrame = window.self !== window.top; }catch(e){ inFrame = true; }
-    if(inFrame && printViaPopup(pdfTitle)) return;
-    window.print();
+    document.documentElement.classList.add("print-ready");
+    if(inFrame && printViaPopup(pdfTitle)){ lastPrintAt = Date.now(); restoreTitle(); return; }
+    /* 증빙 이미지가 화면에 다 준비되기 전에 인쇄 창이 뜨면 빈 칸으로 나올 수 있어, 준비가 안 된 것만 기다림(최대 4초) */
+    var waiting = $all("img", appendix).filter(function(i){ return !(i.complete && i.naturalWidth) && i.decode; });
+    if(!waiting.length || !window.Promise){ runPrint(); return; }
+    var fired = false;
+    var go = function(){ if(!fired){ fired = true; runPrint(); } };
+    Promise.all(waiting.map(function(i){ return i.decode().catch(function(){}); })).then(go);
+    setTimeout(go, 4000);
   }
 
   function printViaPopup(title){
@@ -2526,6 +2755,7 @@
        이쪽에서 새 창 안을 직접 건드릴 수는 없어서 이 방식을 씀 */
     try{
       var clone = document.documentElement.cloneNode(true);
+      clone.setAttribute("data-theme", "light");
       Array.prototype.forEach.call(clone.querySelectorAll("script,title"), function(n){ n.parentNode.removeChild(n); });
       var head = clone.querySelector("head") || clone;
       var t = document.createElement("title"); t.textContent = title; head.insertBefore(t, head.firstChild);
@@ -2577,7 +2807,6 @@
       elig: {
         studentType: eligState.studentType,
         cohort: eligState.cohort,
-        gradTerm: eligState.gradTerm,
         foreign: eligState.foreign,
         exempt: eligState.exempt
       },
@@ -2607,7 +2836,7 @@
     // 조기 종료되지 않도록 < 문자를 이스케이프
     var json = JSON.stringify(savedRecord).replace(/</g, "\\u003c");
     var injectScript = SAVED_TAG_OPEN + "window.__SAVED_RECORD__=" + json + ";</" + "script>\n";
-    var html = "<!doctype html>\n" + PRISTINE_HTML.replace("<script>", injectScript + "<script>");
+    var html = "<!doctype html>\n" + PRISTINE_HTML.replace("<script>", function(){ return injectScript + "<script>"; }); // 함수로 넘겨야 입력값 속 $ 문자가 치환 기호로 해석되지 않음
 
     var blob = new Blob([html], {type:"text/html;charset=utf-8"});
     var url = URL.createObjectURL(blob);
@@ -2619,6 +2848,8 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    // 입력값은 모두 파일에 담겼으므로 이탈 경고를 끔(첨부 이미지는 파일에 담기지 않으므로 이미지가 있으면 계속 경고)
+    if(!CAT_META.some(function(c){ return uploadedDocs[c.key].length; })) dirty = false;
   }
 
   /* ---------------- global recalc ---------------- */
@@ -2766,7 +2997,7 @@
     if(!rec || typeof rec !== "object") return;
     try{
       if(rec.elig){
-        ["studentType","cohort","gradTerm","foreign","exempt"].forEach(function(k){
+        ["studentType","cohort","foreign","exempt"].forEach(function(k){
           if(typeof rec.elig[k] === "string") eligState[k] = rec.elig[k];
         });
       }
@@ -2809,25 +3040,38 @@
   function toggleAccPanel(wrap, panel){
     var opening = !wrap.classList.contains("open");
     wrap.classList.toggle("open", opening);
+    $(".acc-btn", wrap).setAttribute("aria-expanded", opening ? "true" : "false");
     clearTimeout(panel._animTimer);
     if(opening){
       var target = panel.scrollHeight;
       panel.style.maxHeight = target + "px";
       panel._animTimer = setTimeout(function(){ panel.style.maxHeight = "none"; }, 320);
     } else {
-      var current = panel.scrollHeight;
+      var current = panel.getBoundingClientRect().height;
       panel.style.maxHeight = current + "px";
       void panel.offsetHeight; // 실측 높이를 먼저 확정한 뒤에 0으로 줄여야 매끄럽게 전환됨
       panel.style.maxHeight = "0px";
     }
   }
 
-  function renderAccordion(){
-    var acc = $("#accordion");
-    REF.forEach(function(item, idx){
+  /* 자주 묻는 Q&A: 학부 운영 기준 안내(내규 원문과 별개). 항목을 추가하려면 {t:질문, h:답변}을 이어서 적으면 됨 */
+  var FAQ = [
+    {t:"Q. 캡스톤 디자인 프로젝트Ⅰ에서 Fail을 받았는데 캡스톤 디자인 프로젝트Ⅱ를 수강할 수 있나요?", h:"<p>아니요. 캡스톤 디자인 프로젝트Ⅰ을 <b>Pass한 학생만</b> 캡스톤 디자인 프로젝트Ⅱ를 수강신청할 수 있습니다.</p>"},
+    {t:"Q. 캡스톤 디자인 프로젝트Ⅱ에서 팀을 바꿀 수 있나요?", h:"<p>네. 단, 캡스톤 디자인 프로젝트Ⅰ을 <b>Pass한 학생끼리만</b> 가능합니다. Fail을 받은 학생은 캡스톤 디자인 프로젝트Ⅱ를 수강신청할 수 없으므로 팀원으로 합류할 수 없습니다.</p>"},
+    {t:"Q. 캡스톤 디자인 프로젝트Ⅱ를 중간에 포기할 수 있나요?", h:"<p>네. 중간에 포기한 경우에는 <b>5점</b>이 인정됩니다.</p>"},
+    {t:"Q. 캡스톤 디자인 프로젝트Ⅱ를 수강하지 않고 졸업전시에 참여할 수 있나요?", h:"<p>아니요. 졸업전시 희망자는 <b>예외 없이 전원</b> 캡스톤 디자인 프로젝트Ⅱ를 수강해야 합니다.</p>"},
+    {t:"Q. 연구실 인턴 기간은 어떻게 인정되나요?", h:"<p>산단 과제는 <b>참여 증명서에 적힌 기간만</b> 인정됩니다. 증명서는 <a href=\"https://irms.cau.ac.kr/\" target=\"_blank\" rel=\"noopener\">IRMS(irms.cau.ac.kr)</a>에서 발급받을 수 있습니다.</p><p>로그인 → 연구관리 → 과제참여확인서 → 참여과제 체크 후 <b>'참여확인서 출력'</b></p>"},
+    {t:"Q. 어떤 업종으로 창업해도 인정되나요?", h:"<p>네. 사업자등록증의 <b>업종은 상관없습니다.</b> 단, 점수는 법인 25점, 개인 15점으로 다릅니다.</p>"},
+    {t:"Q. 창업팀의 팀원도 점수를 받을 수 있나요?", h:"<p>아니요. <b>대표와 공동대표만</b> 인정됩니다.</p>"}
+  ];
+
+  function renderAccordion(rootSel, items){
+    var acc = $(rootSel);
+    items.forEach(function(item, idx){
       var wrap = el("div","acc-item");
       var btn = el("button","acc-btn","<span>"+item.t+"</span><span class=\"chev\">›</span>");
       btn.type = "button";
+      btn.setAttribute("aria-expanded", "false");
       var panel = el("div","acc-panel", item.h);
       btn.addEventListener("click", function(){ toggleAccPanel(wrap, panel); });
       wrap.appendChild(btn); wrap.appendChild(panel);
@@ -2842,7 +3086,6 @@
 
     wirePillGroup("grp-studentType", eligState, "studentType", renderEligibility);
     wirePillGroup("grp-cohort", eligState, "cohort", renderEligibility);
-    wirePillGroup("grp-gradTerm", eligState, "gradTerm", renderEligibility);
     wirePillGroup("grp-foreign", eligState, "foreign", renderEligibility);
     wirePillGroup("grp-exempt", eligState, "exempt", renderEligibility);
     $("#info-exempt-reason").addEventListener("input", saveState);
@@ -2859,28 +3102,46 @@
     $("#link-opensource").addEventListener("input", function(){
       singleState.opensourceLink = $("#link-opensource").value;
       saveState();
+      osCheckSoon();
     });
 
     ["internship","startup","labintern","paper","contest","volunteer"].forEach(wireEntryCategory);
     wireUploads();
 
-    renderAccordion();
+    renderAccordion("#faqAccordion", FAQ);
+    renderAccordion("#accordion", REF);
     renderEligibility();
     recalcAll();
 
     $("#printBtn").addEventListener("click", buildAppendixAndPrint);
     wireScoreDock();
+    showInAppNote();
     wireThemeToggle();
     $("#saveAsBtn").addEventListener("click", exportRecord);
 
     $all("#info-id,#info-name,#info-major,#info-prof,#info-email,#info-graddate").forEach(function(inp){
       inp.addEventListener("input", saveState);
     });
-    $("#info-name").addEventListener("input", signWarnRecheck);
+    $all("#info-id,#info-name").forEach(function(inp){ inp.addEventListener("input", signWarnRecheck); });
+    $all(".basic-info > div").forEach(function(d){
+      var lb = $("label", d), ip = $("input,select", d);
+      if(lb && ip) lb.htmlFor = ip.id;
+    });
     $("#info-phone").addEventListener("input", function(e){
-      var caretAtEnd = e.target.selectionStart === e.target.value.length;
-      e.target.value = formatPhoneNumber(e.target.value);
-      if(caretAtEnd) e.target.setSelectionRange(e.target.value.length, e.target.value.length);
+      // 가운데 숫자를 고칠 때 커서가 맨 뒤로 튀지 않도록, 커서 앞의 숫자 개수를 기준으로 제자리에 돌려놓음
+      var inp = e.target;
+      var before = inp.value.slice(0, inp.selectionStart == null ? inp.value.length : inp.selectionStart).replace(/\D/g,"").length;
+      var atEnd = inp.selectionStart === inp.value.length;
+      inp.value = formatPhoneNumber(inp.value);
+      var pos = inp.value.length;
+      if(!atEnd){
+        for(var n = 0, i = 0; ; i++){
+          if(n >= before){ pos = i; break; }
+          if(i >= inp.value.length) break;
+          if(/\d/.test(inp.value.charAt(i))) n++;
+        }
+      }
+      inp.setSelectionRange(pos, pos);
       saveState();
     });
 
@@ -2895,6 +3156,7 @@
       saveState();
     });
     booted = true;
+    if((singleState.opensourceLink||"").trim()) osCheck();
   }
 
 
@@ -2955,12 +3217,35 @@
 
   /* 모바일(1단 배치)에서는 점수·판정 카드가 긴 입력 양식 맨 아래에 있어 보이지 않으므로,
      그 카드가 화면에 안 보일 때만 하단에 현재 점수와 판정을 띄워 둠. 누르면 결과 카드로 이동. */
+  /* 카카오톡·인스타그램 등 앱 안에서 열리는 창은 인쇄/PDF 저장과 파일 내려받기가 막혀 있는
+     경우가 있어, 다 작성한 뒤에 알게 되지 않도록 처음부터 다른 브라우저로 열도록 안내함 */
+  function showInAppNote(){
+    var ua = navigator.userAgent || "";
+    var m = /KAKAOTALK/i.test(ua) ? "카카오톡" : /Instagram/i.test(ua) ? "인스타그램" : /NAVER\(inapp/i.test(ua) ? "네이버 앱" : /FBAN|FBAV/.test(ua) ? "페이스북" : /\bLine\//.test(ua) ? "라인" : "";
+    if(!m) return;
+    var box = $("#inappNote"), framed = true;
+    try{ framed = window.self !== window.top; }catch(e){}
+    box.textContent = m + " 안에서 열린 화면에서는 PDF 저장이 되지 않을 수 있습니다. 작성하기 전에 Safari·Chrome 같은 브라우저에서 열어 주세요. (PC 권장)";
+    if(m === "카카오톡"){
+      var a = document.createElement("a");
+      a.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(framed ? "https://artech.cau.ac.kr/sw-diagnosis" : location.href);
+      a.target = "_top";
+      a.textContent = "다른 브라우저로 열기";
+      box.appendChild(document.createElement("br"));
+      box.appendChild(a);
+    }
+    box.classList.add("show");
+  }
+
   function wireScoreDock(){
     var dock = $("#scoreDock"), btn = $("#scoreDockBtn"), summary = $(".summary");
     if(!dock || !summary) return;
     btn.addEventListener("click", function(){
       summary.scrollIntoView({behavior: REDUCE_MOTION ? "auto" : "smooth", block:"start"});
     });
+    var isText = function(t){ return t && t.classList && t.classList.contains("txt-input"); };
+    document.addEventListener("focusin", function(e){ dock.classList.toggle("typing", isText(e.target)); });
+    document.addEventListener("focusout", function(e){ if(isText(e.target)) dock.classList.remove("typing"); });
     if(!("IntersectionObserver" in window)) return;
     new IntersectionObserver(function(entries){
       var visible = entries.some(function(en){ return en.isIntersecting; });
