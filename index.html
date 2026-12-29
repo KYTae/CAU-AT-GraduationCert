@@ -822,6 +822,9 @@
   }
   .inapp-note{display:none;margin-bottom:22px;padding:14px 16px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:13px;line-height:1.6;font-weight:500;}
   .inapp-note.show{display:block;}
+  .link-url{font-size:.92em;color:var(--ink-soft);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;}
+  .copy-toast{position:fixed;left:50%;bottom:92px;z-index:80;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--surface);font-size:13px;line-height:1.55;font-weight:600;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;pointer-events:none;}
+  .copy-toast.show{opacity:1;visibility:visible;}
   .inapp-note a{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:8px;background:var(--warn);color:var(--surface);font-weight:700;text-decoration:none;}
   .print-guard{display:none;}
   @media print{
@@ -950,12 +953,13 @@
   </header>
 
   <div class="inapp-note no-print" id="inappNote" role="note"></div>
+  <div class="copy-toast no-print" id="copyToast" role="status"></div>
 
   <div class="card no-print submit-guide">
     <div class="section-title"><h2>제출 안내</h2></div>
     <ul>
       <li><b class="red-txt">2027년 2월 졸업예정자 미제출자는 즉시 연락</b> (제출 기한 2026.12.11. 종료)</li>
-      <li><b>제출물</b>: 자가진단 PDF + <a href="https://artech.cau.ac.kr/news/839" target="_blank" rel="noopener">졸업예정신고서</a></li>
+      <li><b>제출물</b>: 자가진단 PDF + <a href="https://artech.cau.ac.kr/news/839" target="_blank" rel="noopener">졸업예정신고서</a> (<span class="link-url">https://artech.cau.ac.kr/news/839</span>)</li>
       <li><b>제출·문의</b>: 고윤태 조교 <a href="mailto:kyt6350@cau.ac.kr">kyt6350@cau.ac.kr</a></li>
       <li><b>메일 제목</b>: [2027년 2월 졸업예정] 학번_이름 &middot; <b>파일명</b>: 학번_이름_SW졸업인증자가진단.pdf</li>
       <li><b>증빙 이미지</b>: 점수를 입력한 모든 항목에 필수, 논문 URL·오픈소스 공개 링크도 필수 (빠지면 PDF 저장 불가)</li>
@@ -3116,6 +3120,7 @@
     $("#printBtn").addEventListener("click", buildAppendixAndPrint);
     wireScoreDock();
     showInAppNote();
+    wireBlockedLinks();
     wireThemeToggle();
     $("#saveAsBtn").addEventListener("click", exportRecord);
 
@@ -3236,6 +3241,38 @@
       box.appendChild(a);
     }
     box.classList.add("show");
+  }
+
+  /* 학교 홈페이지 안(보안 제한이 걸린 iframe)에서 새 탭을 열면 그 제한이 새 탭에도 이어져,
+     학교 페이지는 "차단됨"으로 거부되고 IRMS는 로그인이 안 될 수 있음. 그래서 이 경우에만
+     링크를 여는 대신 주소를 복사해 줌. 단독으로 연 페이지에서는 평소처럼 새 탭으로 열림 */
+  function copyText(t){
+    var ta = document.createElement("textarea"), back = document.activeElement, ok = false;
+    ta.value = t; ta.readOnly = true;
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px;";
+    document.body.appendChild(ta);
+    ta.focus({preventScroll:true}); ta.setSelectionRange(0, t.length);
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    if(back && back.focus) back.focus({preventScroll:true});
+    return ok;
+  }
+  function wireBlockedLinks(){
+    var framed = true;
+    try{ framed = window.self !== window.top; }catch(e){}
+    if(!framed || window.origin !== "null") return;
+    var toast = $("#copyToast"), timer;
+    document.addEventListener("click", function(e){
+      var a = e.target.closest && e.target.closest('a[target="_blank"][href^="http"]');
+      if(!a) return;
+      e.preventDefault();
+      toast.textContent = copyText(a.href)
+        ? "주소를 복사했습니다. 새 탭의 주소창에 붙여 넣어 열어 주세요. (" + a.href + ")"
+        : "새 탭의 주소창에 이 주소를 입력해 주세요: " + a.href;
+      toast.classList.add("show");
+      clearTimeout(timer);
+      timer = setTimeout(function(){ toast.classList.remove("show"); }, 7000);
+    });
   }
 
   function wireScoreDock(){
